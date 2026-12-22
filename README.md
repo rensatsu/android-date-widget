@@ -26,3 +26,25 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 
 Then long-press the home screen → Widgets → Date Widget. To change settings later, long-press the
 widget and choose the settings/reconfigure button (if your launcher supports it), or add it again.
+
+## Nightly builds
+
+Every push builds a signed release APK and attaches it to the workflow run. Pushes to the default
+branch also replace the APK in the `nightly` prerelease.
+
+### Release signing
+
+CI needs a signing key, which you create once:
+
+```sh
+keytool -genkeypair -keystore release.keystore -storetype PKCS12 -alias date-widget \
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Date Widget"
+```
+
+Then add two repository secrets under Settings → Secrets and variables → Actions:
+
+- `KEYSTORE_BASE64`: the file as base64 (`base64 -w0 release.keystore`, or in PowerShell
+  `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\release.keystore")) | Set-Clipboard`)
+- `KEYSTORE_PASSWORD`: the password you entered
+
+Back the keystore up and never commit it. If it is lost, new builds can't update installed ones.

@@ -1,0 +1,97 @@
+name: build
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.ref_name == github.event.repository.default_branch && 'nightly' || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Lint
+        run: ./gradlew lintRelease
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Add the KEYSTORE_BASE64 and KEYSTORE_PASSWORD repository secrets (see README, Release signing)"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/release.keystore"
+
+      - name: Build
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        # The configuration cache would write the password to disk.
+        run: ./gradlew assembleRelease --no-configuration-cache
+
+      - name: Collect APK
+        id: apk
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release.apk dist/date-widget.apk
+          version=$(jq -r '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: date-widget
+          path: dist/date-widget.apk
+
+      - name: Move nightly tag to this commit
+        if: github.ref_name == github.event.repository.default_branch
+        run: |
+          git tag -f nightly "$GITHUB_SHA"
+          git push -f origin refs/tags/nightly
+
+      - name: Prepare release description
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          VERSION: ${{ steps.apk.outputs.version }}
+        run: |
+          {
+            echo "Nightly build of the latest commit on $GITHUB_REF_NAME: $GITHUB_SHA"
+            echo
+            echo "Build version: \`$VERSION\`"
+            echo
+            echo "Build date: \`$(date --utc --iso-8601=seconds)\`"
+          } > release-info.txt
+
+      - name: Publish nightly release
+        if: github.ref_name == github.event.repository.default_branch
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: dist/date-widget.apk
+          token: ${{ secrets.GITHUB_TOKEN }}
+          allowUpdates: true
+          replacesArtifacts: true
+          removeArtifacts: true
+          artifactErrorsFailBuild: true
+          prerelease: true
+          commit: ${{ github.sha }}
+          tag: nightly
+          name: Nightly build
+          bodyFile: release-info.txt
