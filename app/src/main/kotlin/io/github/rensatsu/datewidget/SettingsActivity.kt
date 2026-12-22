@@ -22,6 +22,7 @@ class SettingsActivity : Activity() {
 
     private val format by lazy { findViewById<Spinner>(R.id.format) }
     private val customPattern by lazy { findViewById<EditText>(R.id.custom_pattern) }
+    private val font by lazy { findViewById<Spinner>(R.id.font) }
     private val size by lazy { findViewById<SeekBar>(R.id.size) }
     private val color by lazy { findViewById<Spinner>(R.id.color) }
     private val alignment by lazy { findViewById<Spinner>(R.id.alignment) }
@@ -63,6 +64,7 @@ class SettingsActivity : Activity() {
                 DateFormat.format(pattern, today).toString()
             }
         } + getString(R.string.format_custom))
+        font.setItems(WidgetFont.entries.map { getString(it.label) })
         color.setItems(WidgetColor.entries.map { getString(it.label) })
         alignment.setItems(Alignment.entries.map { getString(it.label) })
 
@@ -71,6 +73,7 @@ class SettingsActivity : Activity() {
         val preset = patterns.indexOf(saved.pattern)
         format.setSelection(if (preset >= 0) preset else patterns.size)
         customPattern.setText(saved.pattern.ifEmpty { patterns.first() })
+        font.setSelection(saved.font.ordinal)
         size.progress = saved.sizeSp
         color.setSelection(saved.color.ordinal)
         alignment.setSelection(saved.alignment.ordinal)
@@ -79,7 +82,7 @@ class SettingsActivity : Activity() {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) = refresh()
             override fun onNothingSelected(p: AdapterView<*>?) = Unit
         }
-        listOf(format, color, alignment).forEach { it.onItemSelectedListener = onSelect }
+        listOf(format, font, color, alignment).forEach { it.onItemSelectedListener = onSelect }
         size.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar?, value: Int, fromUser: Boolean) = refresh()
             override fun onStartTrackingTouch(bar: SeekBar?) = Unit
@@ -105,6 +108,7 @@ class SettingsActivity : Activity() {
     private fun current() = WidgetSettings(
         pattern = patterns.getOrNull(format.selectedItemPosition)
             ?: customPattern.text.toString().trim().ifEmpty { patterns.first() },
+        font = WidgetFont.entries[font.selectedItemPosition],
         sizeSp = size.progress,
         color = WidgetColor.entries[color.selectedItemPosition],
         alignment = Alignment.entries[alignment.selectedItemPosition],

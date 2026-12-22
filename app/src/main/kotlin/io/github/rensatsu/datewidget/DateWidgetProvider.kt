@@ -40,7 +40,7 @@ class DateWidgetProvider : AppWidgetProvider() {
             clickable: Boolean = true,
         ): RemoteViews {
             val layout =
-                if (settings.color.shadow) R.layout.widget_date else R.layout.widget_date_no_shadow
+                if (settings.color.shadow) settings.font.layout else settings.font.layoutNoShadow
             val pattern = settings.resolvePattern(context)
 
             return RemoteViews(context.packageName, layout).apply {
