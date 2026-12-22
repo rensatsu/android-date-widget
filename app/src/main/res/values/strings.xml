@@ -11,11 +11,9 @@
     <string name="custom_hint">Pattern, e.g. EEE, d MMM yyyy</string>
     <string name="font">Font</string>
     <string name="font_system">System default</string>
-    <string name="font_inter" translatable="false">Inter</string>
     <string name="font_ibm_plex_sans" translatable="false">IBM Plex Sans</string>
     <string name="font_google_sans" translatable="false">Google Sans</string>
     <string name="font_source_sans" translatable="false">Source Sans</string>
-    <string name="font_playfair_display" translatable="false">Playfair Display</string>
     <string name="text_size">Text size: %d sp</string>
     <string name="color">Color</string>
     <string name="color_white">White</string>

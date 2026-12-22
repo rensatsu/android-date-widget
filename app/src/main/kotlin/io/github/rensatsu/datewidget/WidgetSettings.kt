@@ -17,11 +17,6 @@ enum class WidgetColor(val label: Int, val colorRes: Int, val shadow: Boolean) {
  */
 enum class WidgetFont(val label: Int, val layout: Int, val layoutNoShadow: Int) {
     SYSTEM(R.string.font_system, R.layout.widget_date, R.layout.widget_date_no_shadow),
-    INTER(
-        R.string.font_inter,
-        R.layout.widget_date_inter,
-        R.layout.widget_date_inter_no_shadow,
-    ),
     IBM_PLEX_SANS(
         R.string.font_ibm_plex_sans,
         R.layout.widget_date_ibm_plex_sans,
@@ -36,11 +31,6 @@ enum class WidgetFont(val label: Int, val layout: Int, val layoutNoShadow: Int) 
         R.string.font_source_sans,
         R.layout.widget_date_source_sans,
         R.layout.widget_date_source_sans_no_shadow,
-    ),
-    PLAYFAIR_DISPLAY(
-        R.string.font_playfair_display,
-        R.layout.widget_date_playfair_display,
-        R.layout.widget_date_playfair_display_no_shadow,
     ),
 }
 

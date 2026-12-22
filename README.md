@@ -8,8 +8,8 @@ A minimal Android 12+ home screen widget that shows today's date, e.g. `Wednesda
 
 ## Fonts
 
-Bundled from Google Fonts, all with Latin and Cyrillic: Inter, IBM Plex Sans, Google Sans,
-Source Sans, Playfair Display. They are under the SIL Open Font License; the
+Bundled from Google Fonts, all with Latin and Cyrillic: IBM Plex Sans, Google Sans,
+Source Sans. They are under the SIL Open Font License; the
 license texts are in `app/src/main/assets/licenses`.
 
 To add one: put the TTF in `res/font`, copy a `widget_date_<font>` layout pair, and add an entry to
