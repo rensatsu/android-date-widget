@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <FrameLayout
+            android:id="@+id/preview"
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            android:background="@drawable/preview_background" />
+
+        <TextView
+            style="@style/SettingLabel"
+            android:labelFor="@id/format"
+            android:text="@string/format" />
+
+        <Spinner
+            android:id="@+id/format"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <EditText
+            android:id="@+id/custom_pattern"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints=""
+            android:hint="@string/custom_hint"
+            android:inputType="textNoSuggestions"
+            android:minHeight="48dp" />
+
+        <TextView
+            android:id="@+id/size_label"
+            style="@style/SettingLabel"
+            android:labelFor="@id/size"
+            android:text="@string/text_size" />
+
+        <SeekBar
+            android:id="@+id/size"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:max="48"
+            android:min="12" />
+
+        <TextView
+            style="@style/SettingLabel"
+            android:labelFor="@id/color"
+            android:text="@string/color" />
+
+        <Spinner
+            android:id="@+id/color"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <TextView
+            style="@style/SettingLabel"
+            android:labelFor="@id/alignment"
+            android:text="@string/alignment" />
+
+        <Spinner
+            android:id="@+id/alignment"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <Button
+            android:id="@+id/save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/save" />
+    </LinearLayout>
+</ScrollView>

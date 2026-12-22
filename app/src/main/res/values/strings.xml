@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Date Widget</string>
+    <string name="widget_description">Shows today\'s date</string>
+    <string name="default_pattern" translatable="false">EEEE, MMMM d</string>
+
+    <string name="settings_title">Date widget settings</string>
+    <string name="format">Format</string>
+    <string name="format_system">System default (%s)</string>
+    <string name="format_custom">Custom…</string>
+    <string name="custom_hint">Pattern, e.g. EEE, d MMM yyyy</string>
+    <string name="text_size">Text size: %d sp</string>
+    <string name="color">Color</string>
+    <string name="color_white">White</string>
+    <string name="color_black">Black</string>
+    <string name="color_accent_light">Wallpaper accent, light</string>
+    <string name="color_accent_dark">Wallpaper accent, dark</string>
+    <string name="alignment">Alignment</string>
+    <string name="align_start">Start</string>
+    <string name="align_center">Center</string>
+    <string name="align_end">End</string>
+    <string name="save">Save</string>
+    <string name="no_calendar">No calendar app found</string>
+</resources>
