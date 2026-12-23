@@ -8,7 +8,8 @@
     <string name="format">Format</string>
     <string name="format_system">System default (%s)</string>
     <string name="format_custom">Custom…</string>
-    <string name="custom_hint">Pattern, e.g. EEE, d MMM yyyy</string>
+    <string name="custom_pattern">Pattern</string>
+    <string name="custom_hint">For example: EEE, d MMM yyyy</string>
     <string name="font">Font</string>
     <string name="font_system">System default</string>
     <string name="font_system_casual">System casual</string>
@@ -27,6 +28,7 @@
     <string name="align_start">Start</string>
     <string name="align_center">Center</string>
     <string name="align_end">End</string>
+    <string name="close">Close</string>
     <string name="save">Save</string>
     <string name="no_calendar">No calendar app found</string>
 </resources>

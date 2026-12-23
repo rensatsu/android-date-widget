@@ -1,88 +1,136 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        app:navigationContentDescription="@string/close"
+        app:navigationIcon="@drawable/ic_close"
+        app:title="@string/settings_title" />
 
-        <FrameLayout
-            android:id="@+id/preview"
-            android:layout_width="match_parent"
-            android:layout_height="96dp"
-            android:background="@drawable/preview_background" />
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
-        <TextView
-            style="@style/SettingLabel"
-            android:labelFor="@id/format"
-            android:text="@string/format" />
-
-        <Spinner
-            android:id="@+id/format"
-            android:layout_width="match_parent"
-            android:layout_height="48dp" />
-
-        <EditText
-            android:id="@+id/custom_pattern"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autofillHints=""
-            android:hint="@string/custom_hint"
-            android:inputType="textNoSuggestions"
-            android:minHeight="48dp" />
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="24dp">
 
-        <TextView
-            style="@style/SettingLabel"
-            android:labelFor="@id/font"
-            android:text="@string/font" />
+            <FrameLayout
+                android:id="@+id/preview"
+                android:layout_width="match_parent"
+                android:layout_height="128dp"
+                android:background="@drawable/preview_background"
+                android:paddingHorizontal="16dp" />
 
-        <Spinner
-            android:id="@+id/font"
-            android:layout_width="match_parent"
-            android:layout_height="48dp" />
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/SettingDropdown"
+                android:layout_marginTop="24dp"
+                android:hint="@string/format">
 
-        <TextView
-            android:id="@+id/size_label"
-            style="@style/SettingLabel"
-            android:labelFor="@id/size"
-            android:text="@string/text_size" />
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/format"
+                    style="@style/SettingDropdownText" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <SeekBar
-            android:id="@+id/size"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:max="48"
-            android:min="12" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/custom_pattern_layout"
+                style="?attr/textInputOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="@string/custom_pattern"
+                app:helperText="@string/custom_hint">
 
-        <TextView
-            style="@style/SettingLabel"
-            android:labelFor="@id/color"
-            android:text="@string/color" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/custom_pattern"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints=""
+                    android:imeOptions="actionDone"
+                    android:inputType="textNoSuggestions" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <Spinner
-            android:id="@+id/color"
-            android:layout_width="match_parent"
-            android:layout_height="48dp" />
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/SettingDropdown"
+                android:hint="@string/font">
 
-        <TextView
-            style="@style/SettingLabel"
-            android:labelFor="@id/alignment"
-            android:text="@string/alignment" />
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/font"
+                    style="@style/SettingDropdownText" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <Spinner
-            android:id="@+id/alignment"
-            android:layout_width="match_parent"
-            android:layout_height="48dp" />
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/SettingDropdown"
+                android:hint="@string/color">
 
-        <Button
-            android:id="@+id/save"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="@string/save" />
-    </LinearLayout>
-</ScrollView>
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/color"
+                    style="@style/SettingDropdownText" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/size_label"
+                style="@style/SettingLabel"
+                android:labelFor="@id/size"
+                android:text="@string/text_size" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/size"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:stepSize="1"
+                android:valueFrom="12"
+                android:valueTo="48"
+                app:labelBehavior="gone"
+                app:tickVisibilityMode="hidden" />
+
+            <TextView
+                style="@style/SettingLabel"
+                android:text="@string/alignment" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/alignment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/align_start"
+                    style="@style/SettingSegment"
+                    android:text="@string/align_start" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/align_center"
+                    style="@style/SettingSegment"
+                    android:text="@string/align_center" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/align_end"
+                    style="@style/SettingSegment"
+                    android:text="@string/align_end" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/save"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:minHeight="56dp"
+                android:text="@string/save"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

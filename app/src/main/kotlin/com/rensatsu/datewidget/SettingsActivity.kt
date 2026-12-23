@@ -1,33 +1,41 @@
 package com.rensatsu.datewidget
 
-import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.text.format.DateFormat
 import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.SeekBar
-import android.widget.Spinner
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.slider.Slider
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
+import com.google.android.material.textfield.TextInputEditText
 import java.util.Date
 
-class SettingsActivity : Activity() {
+class SettingsActivity : AppCompatActivity() {
 
-    private val format by lazy { findViewById<Spinner>(R.id.format) }
-    private val customPattern by lazy { findViewById<EditText>(R.id.custom_pattern) }
-    private val font by lazy { findViewById<Spinner>(R.id.font) }
-    private val size by lazy { findViewById<SeekBar>(R.id.size) }
-    private val color by lazy { findViewById<Spinner>(R.id.color) }
-    private val alignment by lazy { findViewById<Spinner>(R.id.alignment) }
+    private val customPattern by lazy { findViewById<TextInputEditText>(R.id.custom_pattern) }
+    private val size by lazy { findViewById<Slider>(R.id.size) }
+    private val alignment by lazy { findViewById<MaterialButtonToggleGroup>(R.id.alignment) }
 
-    /** Presets, with "" for the system default. The spinner has one extra "custom" row at the end. */
+    /** In the order of [Alignment]. */
+    private val alignmentButtons = listOf(R.id.align_start, R.id.align_center, R.id.align_end)
+
+    // Selected rows of the dropdowns, which only hold text themselves.
+    private var formatIndex = 0
+    private var fontIndex = 0
+    private var colorIndex = 0
+
+    /** Presets, with "" for the system default. The dropdown has one extra "custom" row at the end. */
     private val patterns by lazy {
         listOf(
             getString(R.string.default_pattern),
@@ -42,6 +50,7 @@ class SettingsActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val widgetId = intent.getIntExtra(
             AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID
@@ -55,46 +64,49 @@ class SettingsActivity : Activity() {
         }
 
         setContentView(R.layout.activity_settings)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            view.updatePadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
+
+        // After a rotation the other views restore their own state, which overrides this.
+        val saved = WidgetSettings.load(this, widgetId)
+        val preset = patterns.indexOf(saved.pattern)
+        formatIndex = savedInstanceState?.getInt(STATE_FORMAT)
+            ?: if (preset >= 0) preset else patterns.size
+        fontIndex = savedInstanceState?.getInt(STATE_FONT) ?: saved.font.ordinal
+        colorIndex = savedInstanceState?.getInt(STATE_COLOR) ?: saved.color.ordinal
+        customPattern.setText(saved.pattern.ifEmpty { patterns.first() })
+        size.value = saved.sizeSp.toFloat().coerceIn(size.valueFrom, size.valueTo)
+        alignment.check(alignmentButtons[saved.alignment.ordinal])
+
         val today = Date()
-        format.setItems(patterns.map { pattern ->
+        val formats = patterns.map { pattern ->
             if (pattern.isEmpty()) {
                 val example = DateFormat.format(WidgetSettings.systemPattern(this), today)
                 getString(R.string.format_system, example)
             } else {
                 DateFormat.format(pattern, today).toString()
             }
-        } + getString(R.string.format_custom))
-        font.setItems(WidgetFont.entries.map { getString(it.label) })
-        color.setItems(WidgetColor.entries.map { getString(it.label) })
-        alignment.setItems(Alignment.entries.map { getString(it.label) })
-
-        // After a rotation the views restore their own state, which overrides this.
-        val saved = WidgetSettings.load(this, widgetId)
-        val preset = patterns.indexOf(saved.pattern)
-        format.setSelection(if (preset >= 0) preset else patterns.size)
-        customPattern.setText(saved.pattern.ifEmpty { patterns.first() })
-        font.setSelection(saved.font.ordinal)
-        size.progress = saved.sizeSp
-        color.setSelection(saved.color.ordinal)
-        alignment.setSelection(saved.alignment.ordinal)
-
-        val onSelect = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) = refresh()
-            override fun onNothingSelected(p: AdapterView<*>?) = Unit
+        } + getString(R.string.format_custom)
+        setUpDropdown(R.id.format, formats, formatIndex) { formatIndex = it }
+        setUpDropdown(R.id.font, WidgetFont.entries.map { getString(it.label) }, fontIndex) {
+            fontIndex = it
         }
-        listOf(format, font, color, alignment).forEach { it.onItemSelectedListener = onSelect }
-        size.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(bar: SeekBar?, value: Int, fromUser: Boolean) = refresh()
-            override fun onStartTrackingTouch(bar: SeekBar?) = Unit
-            override fun onStopTrackingTouch(bar: SeekBar?) = Unit
-        })
-        customPattern.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
-            override fun afterTextChanged(s: Editable?) = refresh()
-        })
+        setUpDropdown(R.id.color, WidgetColor.entries.map { getString(it.label) }, colorIndex) {
+            colorIndex = it
+        }
+        customPattern.doAfterTextChanged { refresh() }
+        size.addOnChangeListener { _, _, _ -> refresh() }
+        alignment.addOnButtonCheckedListener { _, _, isChecked -> if (isChecked) refresh() }
 
-        findViewById<Button>(R.id.save).setOnClickListener {
+        findViewById<View>(R.id.save).setOnClickListener {
             current().save(this, widgetId)
             DateWidgetProvider().onUpdate(
                 this, AppWidgetManager.getInstance(this), intArrayOf(widgetId)
@@ -105,30 +117,58 @@ class SettingsActivity : Activity() {
         refresh()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_FORMAT, formatIndex)
+        outState.putInt(STATE_FONT, fontIndex)
+        outState.putInt(STATE_COLOR, colorIndex)
+    }
+
     private fun current() = WidgetSettings(
-        pattern = patterns.getOrNull(format.selectedItemPosition)
+        pattern = patterns.getOrNull(formatIndex)
             ?: customPattern.text.toString().trim().ifEmpty { patterns.first() },
-        font = WidgetFont.entries[font.selectedItemPosition],
-        sizeSp = size.progress,
-        color = WidgetColor.entries[color.selectedItemPosition],
-        alignment = Alignment.entries[alignment.selectedItemPosition],
+        font = WidgetFont.entries[fontIndex],
+        sizeSp = size.value.toInt(),
+        color = WidgetColor.entries[colorIndex],
+        alignment = Alignment.entries[
+            alignmentButtons.indexOf(alignment.checkedButtonId).coerceAtLeast(0)
+        ],
     )
 
     private fun refresh() {
-        val isCustom = format.selectedItemPosition == patterns.size
-        customPattern.visibility = if (isCustom) View.VISIBLE else View.GONE
-        findViewById<TextView>(R.id.size_label).text = getString(R.string.text_size, size.progress)
+        val settings = current()
+        findViewById<View>(R.id.custom_pattern_layout).isVisible = formatIndex == patterns.size
+        findViewById<TextView>(R.id.size_label).text =
+            getString(R.string.text_size, settings.sizeSp)
 
         val preview = findViewById<FrameLayout>(R.id.preview)
         preview.removeAllViews()
+        // Not the activity: AppCompat would swap in its own views, which RemoteViews rejects.
         preview.addView(
-            DateWidgetProvider.buildViews(this, current(), clickable = false).apply(this, preview)
+            DateWidgetProvider.buildViews(this, settings, clickable = false)
+                .apply(applicationContext, preview)
         )
     }
 
-    private fun Spinner.setItems(items: List<String>) {
-        adapter = ArrayAdapter(context, android.R.layout.simple_spinner_item, items).apply {
-            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+    private fun setUpDropdown(
+        id: Int,
+        items: List<String>,
+        selected: Int,
+        onSelect: (Int) -> Unit,
+    ) {
+        findViewById<MaterialAutoCompleteTextView>(id).apply {
+            setSimpleItems(items.toTypedArray())
+            setText(items[selected], false)
+            setOnItemClickListener { _, _, position, _ ->
+                onSelect(position)
+                refresh()
+            }
         }
+    }
+
+    private companion object {
+        const val STATE_FORMAT = "format"
+        const val STATE_FONT = "font"
+        const val STATE_COLOR = "color"
     }
 }
