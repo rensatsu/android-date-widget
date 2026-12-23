@@ -9,11 +9,15 @@ A minimal Android 12+ home screen widget that shows today's date, e.g. `Wednesda
 ## Fonts
 
 Bundled from Google Fonts, all with Latin and Cyrillic: IBM Plex Sans, Google Sans,
-Source Sans. They are under the SIL Open Font License; the
+Source Sans, Jost, Nunito Sans. They are under the SIL Open Font License; the
 license texts are in `app/src/main/assets/licenses`.
 
+"System casual" uses Android's built-in `casual` family (Coming Soon on stock Android), which has no
+Cyrillic: those letters fall back to the default font.
+
 To add one: put the TTF in `res/font`, copy a `widget_date_<font>` layout pair, and add an entry to
-`WidgetFont`, its label to `strings.xml`, and its license to the assets.
+`WidgetFont`, its label to `strings.xml`, and its license to the assets. If a variable font does not default to
+weight 400, wrap it in a font family XML like `nunito_sans.xml`.
 
 ## Build
 

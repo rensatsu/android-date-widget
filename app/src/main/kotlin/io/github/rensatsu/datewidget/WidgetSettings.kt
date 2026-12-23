@@ -17,6 +17,11 @@ enum class WidgetColor(val label: Int, val colorRes: Int, val shadow: Boolean) {
  */
 enum class WidgetFont(val label: Int, val layout: Int, val layoutNoShadow: Int) {
     SYSTEM(R.string.font_system, R.layout.widget_date, R.layout.widget_date_no_shadow),
+    SYSTEM_CASUAL(
+        R.string.font_system_casual,
+        R.layout.widget_date_system_casual,
+        R.layout.widget_date_system_casual_no_shadow,
+    ),
     IBM_PLEX_SANS(
         R.string.font_ibm_plex_sans,
         R.layout.widget_date_ibm_plex_sans,
@@ -31,6 +36,16 @@ enum class WidgetFont(val label: Int, val layout: Int, val layoutNoShadow: Int) 
         R.string.font_source_sans,
         R.layout.widget_date_source_sans,
         R.layout.widget_date_source_sans_no_shadow,
+    ),
+    JOST(
+        R.string.font_jost,
+        R.layout.widget_date_jost,
+        R.layout.widget_date_jost_no_shadow,
+    ),
+    NUNITO_SANS(
+        R.string.font_nunito_sans,
+        R.layout.widget_date_nunito_sans,
+        R.layout.widget_date_nunito_sans_no_shadow,
     ),
 }
 
