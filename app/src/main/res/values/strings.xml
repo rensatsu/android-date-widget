@@ -11,6 +11,7 @@
     <string name="custom_pattern">Pattern</string>
     <string name="custom_hint">For example: EEE, d MMM yyyy</string>
     <string name="font">Font</string>
+    <string name="font_time_hint">Only system fonts can show the time</string>
     <string name="font_system">System default</string>
     <string name="font_system_casual">System casual</string>
     <string name="font_ibm_plex_sans" translatable="false">IBM Plex Sans</string>

@@ -62,6 +62,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/font_layout"
                 style="@style/SettingDropdown"
                 android:hint="@string/font">
 

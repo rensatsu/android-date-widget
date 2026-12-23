@@ -19,6 +19,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import java.util.Date
 
 class SettingsActivity : AppCompatActivity() {
@@ -34,6 +35,9 @@ class SettingsActivity : AppCompatActivity() {
     private var formatIndex = 0
     private var fontIndex = 0
     private var colorIndex = 0
+
+    /** Rows of the font dropdown, which depend on the pattern. */
+    private var shownFonts = emptyList<WidgetFont>()
 
     /** Presets, with "" for the system default. The dropdown has one extra "custom" row at the end. */
     private val patterns by lazy {
@@ -96,9 +100,6 @@ class SettingsActivity : AppCompatActivity() {
             }
         } + getString(R.string.format_custom)
         setUpDropdown(R.id.format, formats, formatIndex) { formatIndex = it }
-        setUpDropdown(R.id.font, WidgetFont.entries.map { getString(it.label) }, fontIndex) {
-            fontIndex = it
-        }
         setUpDropdown(R.id.color, WidgetColor.entries.map { getString(it.label) }, colorIndex) {
             colorIndex = it
         }
@@ -140,6 +141,7 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.custom_pattern_layout).isVisible = formatIndex == patterns.size
         findViewById<TextView>(R.id.size_label).text =
             getString(R.string.text_size, settings.sizeSp)
+        refreshFonts(settings)
 
         val preview = findViewById<FrameLayout>(R.id.preview)
         preview.removeAllViews()
@@ -148,6 +150,22 @@ class SettingsActivity : AppCompatActivity() {
             DateWidgetProvider.buildViews(this, settings, clickable = false)
                 .apply(applicationContext, preview)
         )
+    }
+
+    /**
+     * Offers only the fonts that work with the pattern. [fontIndex] keeps the user's choice, so it
+     * comes back once the pattern allows it again.
+     */
+    private fun refreshFonts(settings: WidgetSettings) {
+        val fonts = settings.availableFonts
+        if (fonts == shownFonts) return
+        shownFonts = fonts
+        val selected = fonts.indexOf(settings.effectiveFont)
+        setUpDropdown(R.id.font, fonts.map { getString(it.label) }, selected) {
+            fontIndex = fonts[it].ordinal
+        }
+        findViewById<TextInputLayout>(R.id.font_layout).helperText =
+            if (fonts.size < WidgetFont.entries.size) getString(R.string.font_time_hint) else null
     }
 
     private fun setUpDropdown(

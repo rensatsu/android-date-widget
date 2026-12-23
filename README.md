@@ -17,7 +17,7 @@ license texts are in `app/src/main/assets/licenses`.
 Cyrillic: those letters fall back to the default font.
 
 Launchers can't load fonts from another app, so the widget draws these into an image. Custom patterns
-that include a time use the system font instead, because the image can't tick.
+that include a time are limited to the system fonts, because the image can't tick.
 
 To add one: put the TTF in `res/font`, and add an entry to `WidgetFont`, its label to `strings.xml`,
 and its license to the assets. If a variable font does not default to weight 400, wrap it in a font

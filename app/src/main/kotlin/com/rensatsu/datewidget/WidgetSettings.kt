@@ -52,8 +52,15 @@ data class WidgetSettings(
     val alignment: Alignment = Alignment.CENTER,
 ) {
     /** An image is only redrawn once a day, so a pattern with a time in it needs a TextClock. */
+    val availableFonts: List<WidgetFont>
+        get() = if (hasTime(pattern)) {
+            WidgetFont.entries.filter { it.fontRes == null }
+        } else {
+            WidgetFont.entries
+        }
+
     val effectiveFont: WidgetFont
-        get() = if (font.fontRes != null && hasTime(pattern)) WidgetFont.SYSTEM else font
+        get() = if (font in availableFonts) font else WidgetFont.SYSTEM
 
     fun resolvePattern(context: Context): String = pattern.ifEmpty { systemPattern(context) }
 
