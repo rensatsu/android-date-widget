@@ -4,7 +4,8 @@ A minimal Android 12+ home screen widget that shows today's date, e.g. `Wednesda
 
 - Tap to open the calendar at today
 - Per-widget settings: date format (presets or a custom pattern), font, text size, color, alignment
-- No permissions, no background work: the date is a `TextClock` that updates itself
+- No permissions. With a system font the date is a `TextClock` that updates itself; with a bundled
+  font it is an image, redrawn once a day (within about 10 minutes after midnight)
 
 ## Fonts
 
@@ -15,9 +16,12 @@ license texts are in `app/src/main/assets/licenses`.
 "System casual" uses Android's built-in `casual` family (Coming Soon on stock Android), which has no
 Cyrillic: those letters fall back to the default font.
 
-To add one: put the TTF in `res/font`, copy a `widget_date_<font>` layout pair, and add an entry to
-`WidgetFont`, its label to `strings.xml`, and its license to the assets. If a variable font does not default to
-weight 400, wrap it in a font family XML like `nunito_sans.xml`.
+Launchers can't load fonts from another app, so the widget draws these into an image. Custom patterns
+that include a time use the system font instead, because the image can't tick.
+
+To add one: put the TTF in `res/font`, and add an entry to `WidgetFont`, its label to `strings.xml`,
+and its license to the assets. If a variable font does not default to weight 400, wrap it in a font
+family XML like `nunito_sans.xml`.
 
 ## Build
 

@@ -12,41 +12,29 @@ enum class WidgetColor(val label: Int, val colorRes: Int, val shadow: Boolean) {
 }
 
 /**
- * A widget's views live in the launcher, which can only take a font from a layout file.
- * Hence one pair of layouts per font instead of setting the typeface from code.
+ * System fonts use a TextClock layout. Launchers refuse to load font resources from another app
+ * (its context is restricted), so bundled fonts are drawn into an image instead.
  */
-enum class WidgetFont(val label: Int, val layout: Int, val layoutNoShadow: Int) {
+enum class WidgetFont(
+    val label: Int,
+    val layout: Int,
+    val layoutNoShadow: Int,
+    val fontRes: Int? = null,
+) {
     SYSTEM(R.string.font_system, R.layout.widget_date, R.layout.widget_date_no_shadow),
     SYSTEM_CASUAL(
         R.string.font_system_casual,
         R.layout.widget_date_system_casual,
         R.layout.widget_date_system_casual_no_shadow,
     ),
-    IBM_PLEX_SANS(
-        R.string.font_ibm_plex_sans,
-        R.layout.widget_date_ibm_plex_sans,
-        R.layout.widget_date_ibm_plex_sans_no_shadow,
-    ),
-    GOOGLE_SANS(
-        R.string.font_google_sans,
-        R.layout.widget_date_google_sans,
-        R.layout.widget_date_google_sans_no_shadow,
-    ),
-    SOURCE_SANS(
-        R.string.font_source_sans,
-        R.layout.widget_date_source_sans,
-        R.layout.widget_date_source_sans_no_shadow,
-    ),
-    JOST(
-        R.string.font_jost,
-        R.layout.widget_date_jost,
-        R.layout.widget_date_jost_no_shadow,
-    ),
-    NUNITO_SANS(
-        R.string.font_nunito_sans,
-        R.layout.widget_date_nunito_sans,
-        R.layout.widget_date_nunito_sans_no_shadow,
-    ),
+    IBM_PLEX_SANS(R.string.font_ibm_plex_sans, R.font.ibm_plex_sans),
+    GOOGLE_SANS(R.string.font_google_sans, R.font.google_sans),
+    SOURCE_SANS(R.string.font_source_sans, R.font.source_sans),
+    JOST(R.string.font_jost, R.font.jost),
+    NUNITO_SANS(R.string.font_nunito_sans, R.font.nunito_sans);
+
+    constructor(label: Int, fontRes: Int) :
+        this(label, R.layout.widget_date_image, R.layout.widget_date_image, fontRes)
 }
 
 enum class Alignment(val label: Int, val gravity: Int) {
@@ -63,6 +51,10 @@ data class WidgetSettings(
     val color: WidgetColor = WidgetColor.WHITE,
     val alignment: Alignment = Alignment.CENTER,
 ) {
+    /** An image is only redrawn once a day, so a pattern with a time in it needs a TextClock. */
+    val effectiveFont: WidgetFont
+        get() = if (font.fontRes != null && hasTime(pattern)) WidgetFont.SYSTEM else font
+
     fun resolvePattern(context: Context): String = pattern.ifEmpty { systemPattern(context) }
 
     fun save(context: Context, widgetId: Int) {
@@ -78,6 +70,9 @@ data class WidgetSettings(
     companion object {
         private fun prefs(context: Context) =
             context.getSharedPreferences("widgets", Context.MODE_PRIVATE)
+
+        private fun hasTime(pattern: String): Boolean =
+            pattern.replace(Regex("'[^']*'"), "").any { it in "aAhHkKms" }
 
         fun systemPattern(context: Context): String =
             DateFormat.getBestDateTimePattern(
