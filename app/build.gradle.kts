@@ -7,15 +7,15 @@ val buildNumber = providers.environmentVariable("BUILD_NUMBER").orNull?.toInt()
 val keystoreFile = providers.environmentVariable("KEYSTORE_FILE").orNull
 
 android {
-    namespace = "io.github.rensatsu.datewidget"
+    namespace = "com.rensatsu.datewidget"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.rensatsu.datewidget"
+        applicationId = "com.rensatsu.datewidget"
         minSdk = 31
         targetSdk = 36
         versionCode = buildNumber ?: 1
-        versionName = "1.1" + (buildNumber?.let { ".$it" } ?: "")
+        versionName = "2.0" + (buildNumber?.let { ".$it" } ?: "")
     }
 
     signingConfigs {

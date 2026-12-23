@@ -1,4 +1,4 @@
-package io.github.rensatsu.datewidget
+package com.rensatsu.datewidget
 
 import android.content.Context
 import android.graphics.Bitmap

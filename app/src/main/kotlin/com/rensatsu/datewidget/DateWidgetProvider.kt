@@ -1,4 +1,4 @@
-package io.github.rensatsu.datewidget
+package com.rensatsu.datewidget
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -73,7 +73,7 @@ class DateWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        private const val ACTION_REDRAW = "io.github.rensatsu.datewidget.REDRAW"
+        private const val ACTION_REDRAW = "com.rensatsu.datewidget.REDRAW"
 
         fun buildViews(
             context: Context,

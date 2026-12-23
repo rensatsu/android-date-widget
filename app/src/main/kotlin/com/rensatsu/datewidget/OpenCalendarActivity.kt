@@ -1,4 +1,4 @@
-package io.github.rensatsu.datewidget
+package com.rensatsu.datewidget
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
