@@ -56,3 +56,7 @@ Then add two repository secrets under Settings → Secrets and variables → Act
 - `KEYSTORE_PASSWORD`: the password you entered
 
 Back the keystore up and never commit it. If it is lost, new builds can't update installed ones.
+
+## License
+
+[MIT](LICENSE), except the bundled fonts, which are under the SIL Open Font License (see [Fonts](#fonts)).
