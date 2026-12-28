@@ -38,7 +38,8 @@ widget and choose the settings/reconfigure button (if your launcher supports it)
 ## Nightly builds
 
 Every push builds a signed release APK and attaches it to the workflow run. Pushes to the default
-branch also replace the APK in the `nightly` prerelease.
+branch also replace the APK in the `nightly` prerelease and publish it to
+[Tansu](https://tansu.rensatsu.com/apps/android-date-widget).
 
 ### Release signing
 
